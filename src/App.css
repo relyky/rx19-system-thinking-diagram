@@ -1,0 +1,319 @@
+.app {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 300px;
+  height: 100dvh;
+}
+
+/* 工具列 */
+.topbar {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding: 10px 16px;
+}
+
+.topbar h1 {
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.actions button {
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font-size: 0.925rem;
+}
+
+.actions button:hover:not(:disabled) {
+  background: #d3deec;
+}
+
+.actions button:disabled {
+  color: #7f8ba0;
+}
+
+.actions .primary,
+.actions .primary:hover:not(:disabled) {
+  background: var(--ink);
+  color: #fff;
+  font-weight: 600;
+}
+
+/* 畫布 */
+.canvas {
+  position: relative;
+  background: var(--board);
+  border-top: 2px solid var(--ink);
+}
+
+.canvas-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--ink-soft);
+  font-size: 1.1rem;
+  pointer-events: none;
+}
+
+.message-area {
+  position: absolute;
+  inset: 12px 12px auto;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.message {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  padding: 10px 10px 10px 16px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 0.925rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  pointer-events: auto;
+}
+
+.message button {
+  flex: none;
+  padding: 4px 10px;
+  border: 1px solid #8fa0bd;
+  border-radius: 4px;
+  background: transparent;
+}
+
+/* 變數：依系統思考圖的慣例只有文字，不畫外框 */
+.variable {
+  padding: 6px 10px;
+  border-radius: 4px;
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  transition: opacity 0.15s;
+}
+
+.react-flow__node:hover .variable {
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.react-flow__node.selected .variable,
+.react-flow__node:focus-visible .variable {
+  box-shadow: 0 0 0 2px var(--ink);
+}
+
+.variable.is-lit {
+  background: var(--marker);
+}
+
+.is-dimmed {
+  opacity: 0.2;
+}
+
+.variable-input {
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.canvas .react-flow__handle {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--board);
+  background: var(--ink);
+  opacity: 0;
+}
+
+.canvas .react-flow__node:hover .react-flow__handle,
+.canvas .react-flow__node.selected .react-flow__handle,
+.canvas .react-flow__handle.connectingto {
+  opacity: 1;
+}
+
+/* 因果連線 */
+.is-positive {
+  --edge: var(--positive);
+}
+
+.is-negative {
+  --edge: var(--negative);
+}
+
+.canvas .causal .causal-line {
+  stroke: var(--edge);
+  stroke-width: 2;
+}
+
+.canvas .causal.is-selected .causal-line {
+  stroke-width: 3.5;
+}
+
+.causal-arrow {
+  fill: var(--edge);
+}
+
+.causal-marker {
+  fill: none;
+  stroke: var(--marker);
+  stroke-width: 14;
+  stroke-linecap: round;
+}
+
+.polarity {
+  position: absolute;
+  /* React Flow 會把選取節點與其連線提高到 1000，符號要保持在上方才點得到 */
+  z-index: 1001;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: var(--board);
+  color: var(--edge);
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1;
+  pointer-events: all;
+}
+
+.polarity:hover,
+.polarity.is-selected {
+  border-color: var(--edge);
+}
+
+/* 環路清單 */
+.loops {
+  padding: 16px 12px;
+  border-top: 2px solid var(--ink);
+  border-left: 2px solid var(--ink);
+  overflow-y: auto;
+}
+
+.loops h2 {
+  padding-inline: 8px;
+  font-size: 1rem;
+}
+
+.loops-note {
+  padding: 8px;
+  color: var(--ink-soft);
+  font-size: 0.925rem;
+  line-height: 1.6;
+}
+
+.loops ul {
+  margin-top: 8px;
+}
+
+.loop {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  align-items: start;
+  gap: 10px;
+  width: 100%;
+  padding: 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  text-align: start;
+  line-height: 1.5;
+}
+
+.loop:hover {
+  background: #d3deec;
+}
+
+.loop[aria-pressed='true'] {
+  background: var(--marker);
+}
+
+.loop strong,
+.loop-path {
+  display: block;
+}
+
+.loop-path {
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.badge path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+}
+
+.badge polygon {
+  fill: currentColor;
+}
+
+.badge text {
+  fill: currentColor;
+  font-size: 16px;
+  font-weight: 800;
+  text-anchor: middle;
+}
+
+/* 確認視窗 */
+dialog {
+  width: min(420px, calc(100vw - 32px));
+  padding: 24px;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  color: inherit;
+}
+
+dialog::backdrop {
+  background: rgb(28 43 69 / 45%);
+}
+
+dialog h2 {
+  font-size: 1.1rem;
+}
+
+dialog p {
+  margin-block: 10px 20px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+dialog .actions {
+  justify-content: flex-end;
+}
+
+@media (max-width: 760px) {
+  .app {
+    grid-template: auto minmax(0, 1fr) minmax(0, 32dvh) / minmax(0, 1fr);
+  }
+
+  .loops {
+    border-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .variable {
+    transition: none;
+  }
+}

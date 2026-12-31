@@ -1,0 +1,92 @@
+import type { CausalEdge, Diagram, DiagramFile, VariableNode } from './types'
+
+export type ParseResult = { ok: true; diagram: Diagram } | { ok: false; error: string }
+
+export function createNode(id: string, label: string, x: number, y: number): VariableNode {
+  return { id, type: 'variable', position: { x, y }, data: { label } }
+}
+
+export function createEdge(
+  id: string,
+  source: string,
+  target: string,
+  polarity: '+' | '-',
+): CausalEdge {
+  return { id, type: 'causal', source, target, data: { polarity } }
+}
+
+export function serializeDiagram({ nodes, edges }: Diagram): string {
+  const file: DiagramFile = {
+    version: 1,
+    nodes: nodes.map(({ id, data, position }) => ({
+      id,
+      label: data.label,
+      x: position.x,
+      y: position.y,
+    })),
+    edges: edges.map(({ id, source, target, data }) => ({
+      id,
+      source,
+      target,
+      polarity: data?.polarity ?? '+',
+    })),
+  }
+  return JSON.stringify(file, null, 2)
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+
+const isId = (value: unknown): value is string => typeof value === 'string' && value !== ''
+
+const fail = (error: string): ParseResult => ({ ok: false, error })
+
+export function parseDiagram(text: string): ParseResult {
+  let file: unknown
+  try {
+    file = JSON.parse(text)
+  } catch {
+    return fail('內容不是有效的 JSON。')
+  }
+  if (!isRecord(file)) return fail('這不是系統思考圖的檔案。')
+  if (file.version !== 1) return fail('檔案版本不支援，只能讀取版本 1。')
+  if (!Array.isArray(file.nodes) || !Array.isArray(file.edges)) {
+    return fail('檔案缺少 nodes 或 edges 清單。')
+  }
+
+  const nodes: VariableNode[] = []
+  const nodeIds = new Set<string>()
+  for (const [i, node] of (file.nodes as unknown[]).entries()) {
+    const at = `第 ${i + 1} 個變數`
+    if (!isRecord(node) || !isId(node.id)) return fail(`${at}缺少 id。`)
+    if (typeof node.label !== 'string') return fail(`${at}缺少名稱（label）。`)
+    if (!Number.isFinite(node.x) || !Number.isFinite(node.y)) {
+      return fail(`${at}的座標（x、y）不是數字。`)
+    }
+    if (nodeIds.has(node.id)) return fail(`${at}的 id「${node.id}」重複。`)
+    nodeIds.add(node.id)
+    nodes.push(createNode(node.id, node.label, node.x as number, node.y as number))
+  }
+
+  const edges: CausalEdge[] = []
+  const edgeIds = new Set<string>()
+  const pairs = new Set<string>()
+  for (const [i, edge] of (file.edges as unknown[]).entries()) {
+    const at = `第 ${i + 1} 條連線`
+    if (!isRecord(edge) || !isId(edge.id)) return fail(`${at}缺少 id。`)
+    const { id, source, target, polarity } = edge
+    if (!isId(source) || !isId(target) || !nodeIds.has(source) || !nodeIds.has(target)) {
+      return fail(`${at}的起點或終點不存在。`)
+    }
+    if (polarity !== '+' && polarity !== '-') return fail(`${at}的極性必須是 + 或 -。`)
+    if (source === target) return fail(`${at}的起點與終點相同。`)
+    if (edgeIds.has(id)) return fail(`${at}的 id「${id}」重複。`)
+    const pair = JSON.stringify([source, target])
+    if (pairs.has(pair)) return fail(`${at}與先前的連線重複。`)
+    edgeIds.add(id)
+    pairs.add(pair)
+    edges.push(createEdge(id, source, target, polarity))
+  }
+
+  return { ok: true, diagram: { nodes, edges } }
+}

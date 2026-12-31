@@ -1,0 +1,61 @@
+import type { Loop, LoopResult } from '../lib/loops'
+
+interface Props {
+  result: LoopResult
+  labels: ReadonlyMap<string, string>
+  selectedKey: string | null
+  onSelect: (key: string | null) => void
+}
+
+export default function LoopPanel({ result, labels, selectedKey, onSelect }: Props) {
+  const { loops, truncated } = result
+  return (
+    <aside className="loops" aria-label="環路">
+      <h2>{loops.length > 0 ? `${loops.length} 個環路` : '環路'}</h2>
+      {truncated && (
+        <p className="loops-note">環路太多，只列出找到的前 {loops.length} 個，清單不完整。</p>
+      )}
+      {loops.length === 0 && (
+        <p className="loops-note">把變數連成一圈，環路就會自動列在這裡。</p>
+      )}
+      <ul>
+        {loops.map((loop) => {
+          const pressed = loop.key === selectedKey
+          return (
+            <li key={loop.key}>
+              <button
+                type="button"
+                className="loop"
+                aria-pressed={pressed}
+                onClick={() => onSelect(pressed ? null : loop.key)}
+              >
+                <LoopBadge kind={loop.kind} />
+                <span>
+                  <strong>
+                    {loop.name} {loop.kind === 'R' ? '增強環路' : '調節環路'}
+                  </strong>
+                  <span className="loop-path">
+                    {[...loop.nodeIds, loop.nodeIds[0]].map((id) => labels.get(id)).join(' → ')}
+                  </span>
+                </span>
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+    </aside>
+  )
+}
+
+/** 系統思考圖慣用的環路記號：環形箭頭圍著 R 或 B */
+function LoopBadge({ kind }: { kind: Loop['kind'] }) {
+  return (
+    <svg className={`badge badge-${kind}`} viewBox="0 0 40 40" aria-hidden="true">
+      <path d="M31.5 11.5A15 15 0 1 0 35 20" />
+      <polygon points="35,5 35,15 25.5,13" />
+      <text x="20" y="25.5">
+        {kind}
+      </text>
+    </svg>
+  )
+}

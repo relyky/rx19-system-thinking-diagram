@@ -1,0 +1,50 @@
+:root {
+  --ink: #1c2b45;
+  --ink-soft: #56647c;
+  --board: #ffffff;
+  --frame: #e6ecf5;
+  --line: #c3cfdf;
+  --positive: #1664b8;
+  --negative: #c42d4f;
+  --marker: #ffd94a;
+
+  color-scheme: light;
+  font-family: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--frame);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+h1,
+h2,
+p,
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+ul {
+  list-style: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 3px solid var(--positive);
+  outline-offset: 2px;
+}
