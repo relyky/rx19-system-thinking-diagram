@@ -12,6 +12,7 @@ describe('diagramFile', () => {
   it('匯出再匯入結果一致', () => {
     const diagram = { ...exampleDiagram(), title: '人口成長' }
     diagram.edges[0].data!.bend = 'ccw'
+    diagram.nodes[0].data.width = 80
     expect(parseDiagram(serializeDiagram(diagram))).toEqual({ ok: true, diagram })
   })
 
@@ -51,6 +52,8 @@ describe('diagramFile', () => {
     ['變數是 null', file([null]), '缺少 id'],
     ['變數沒有名稱', file([node('a', { label: 1 })]), '名稱'],
     ['座標不是數字', file([node('a', { x: '0' })]), '座標'],
+    ['寬度不是正數', file([node('a', { width: 0 })]), '寬度'],
+    ['寬度不是數字', file([node('a', { width: '80' })]), '寬度'],
     ['變數 id 重複', file([node('a'), node('a')]), '重複'],
     ['連線端點不存在', file(ab, [edge('e', { target: 'z' })]), '不存在'],
     ['極性錯誤', file(ab, [edge('e', { polarity: '?' })]), '極性'],

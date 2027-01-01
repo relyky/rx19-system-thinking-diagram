@@ -5,7 +5,8 @@ export type Polarity = '+' | '-'
 /** 弧線從起點走到終點時的轉向：順時針或逆時針 */
 export type Bend = 'cw' | 'ccw'
 
-export type VariableNode = Node<{ label: string }, 'variable'>
+/** width 是使用者縮窄後的寬度，沒有值時隨名稱自動展開 */
+export type VariableNode = Node<{ label: string; width?: number }, 'variable'>
 export type CausalEdge = Edge<{ polarity: Polarity; bend: Bend }, 'causal'>
 
 export interface Diagram {
@@ -19,6 +20,6 @@ export interface DiagramFile {
   version: 1
   /** 舊檔沒有此欄 */
   title?: string
-  nodes: { id: string; label: string; x: number; y: number }[]
+  nodes: { id: string; label: string; x: number; y: number; width?: number }[]
   edges: { id: string; source: string; target: string; polarity: Polarity; bend?: Bend }[]
 }

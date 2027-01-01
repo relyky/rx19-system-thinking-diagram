@@ -165,11 +165,40 @@
 .variable {
   padding: 6px 10px;
   border-radius: 4px;
-  font-size: 1.05rem;
+  font-size: 16.9px;
   font-weight: 600;
   line-height: 1.4;
+  text-align: center;
   white-space: nowrap;
   transition: opacity 0.15s;
+}
+
+.variable.is-narrowed {
+  /* 名稱改短後不留空白 */
+  max-width: max-content;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+/* 放在右下角，避開右側中央的連線圓點 */
+.width-grip {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  width: 14px;
+  height: 14px;
+  border: solid var(--ink);
+  border-width: 0 3px 3px 0;
+  border-radius: 0 0 4px;
+  cursor: ew-resize;
+  opacity: 0;
+  touch-action: none;
+}
+
+.react-flow__node:hover .width-grip,
+.react-flow__node.selected .width-grip {
+  opacity: 1;
 }
 
 .react-flow__node:hover .variable {
@@ -278,6 +307,11 @@
 .export-light {
   color-scheme: light;
   color: var(--ink);
+}
+
+/* html-to-image 會把字級捨去小數再減 0.1px；設成 17px，圖片才會與畫面同為 16.9px、換行一致 */
+.export-light .variable {
+  font-size: 17px;
 }
 
 /* 環路清單 */

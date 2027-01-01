@@ -50,7 +50,8 @@ export async function renderPng(
       height,
       pixelRatio,
       skipFonts: true,
-      filter: (el) => !el.classList?.contains('react-flow__handle'),
+      filter: (el) =>
+        !el.classList?.contains('react-flow__handle') && !el.classList?.contains('width-grip'),
       style: {
         width: `${width}px`,
         height: `${height}px`,

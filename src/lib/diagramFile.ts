@@ -6,8 +6,14 @@ export const DEFAULT_TITLE = 'Causal Loop Diagram'
 
 export const normalizeTitle = (title: string): string => title.trim() || DEFAULT_TITLE
 
-export function createNode(id: string, label: string, x: number, y: number): VariableNode {
-  return { id, type: 'variable', position: { x, y }, data: { label } }
+export function createNode(
+  id: string,
+  label: string,
+  x: number,
+  y: number,
+  width?: number,
+): VariableNode {
+  return { id, type: 'variable', position: { x, y }, data: { label, width } }
 }
 
 export function createEdge(
@@ -29,6 +35,7 @@ export function serializeDiagram({ title, nodes, edges }: Diagram): string {
       label: data.label,
       x: position.x,
       y: position.y,
+      width: data.width,
     })),
     edges: edges.map(({ id, source, target, data }) => ({
       id,
@@ -73,9 +80,13 @@ export function parseDiagram(text: string): ParseResult {
     if (!Number.isFinite(node.x) || !Number.isFinite(node.y)) {
       return fail(`${at}的座標（x、y）不是數字。`)
     }
+    const { width } = node
+    if (width !== undefined && !(typeof width === 'number' && Number.isFinite(width) && width > 0)) {
+      return fail(`${at}的寬度（width）必須是正數。`)
+    }
     if (nodeIds.has(node.id)) return fail(`${at}的 id「${node.id}」重複。`)
     nodeIds.add(node.id)
-    nodes.push(createNode(node.id, node.label, node.x as number, node.y as number))
+    nodes.push(createNode(node.id, node.label, node.x as number, node.y as number, width))
   }
 
   const edges: CausalEdge[] = []
