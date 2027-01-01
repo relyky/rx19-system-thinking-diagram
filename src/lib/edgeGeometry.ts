@@ -16,9 +16,9 @@ export interface EdgeArc {
   path: string
   /** 箭頭三角形的 SVG points */
   arrow: string
-  /** 極性符號的位置，靠近箭頭 */
+  /** 極性符號的位置，在弧線 2/3 處，弧線太短時往起點讓開 */
   label: Point
-  /** 延遲記號的位置，在弧線中點，弧線太短時往起點讓開；angle 是該處弧線的角度（度） */
+  /** 延遲記號的位置，在弧線 1/3 處，弧線太短時往起點讓開；angle 是該處弧線的角度（度） */
   delay: Point & { angle: number }
   bounds: Rect
 }
@@ -30,9 +30,7 @@ const FLIP_DISTANCE = 24
 const GAP = 4
 const ARROW_LENGTH = 11
 const ARROW_HALF_WIDTH = 5.5
-/** 極性符號中心到箭頭尖端的距離 */
-const LABEL_DISTANCE = 32
-/** 弧線短時可縮到這個距離，再近就會蓋住箭頭 */
+/** 極性符號中心到箭頭尖端的最小距離，再近就會蓋住箭頭 */
 const MIN_LABEL_DISTANCE = 24
 /** 極性符號與延遲記號中心的最小距離 */
 const MARK_SPACING = 18
@@ -144,13 +142,8 @@ export function getEdgeArc(
     }
     return low
   }
-  const middle = (from + to) / 2
-  const half = Math.hypot(tip.x - at(middle).x, tip.y - at(middle).y)
-  const labelAt = backFrom(
-    to,
-    Math.min(LABEL_DISTANCE, Math.max(MIN_LABEL_DISTANCE, half / 2)),
-  )
-  const delayAt = Math.min(middle, backFrom(labelAt, MARK_SPACING))
+  const labelAt = Math.min(from + ((to - from) * 2) / 3, backFrom(to, MIN_LABEL_DISTANCE))
+  const delayAt = Math.min(from + (to - from) / 3, backFrom(labelAt, MARK_SPACING))
   const ahead = lerp(c, e, delayAt)
   const behind = lerp(s, c, delayAt)
   const angle = (Math.atan2(ahead.y - behind.y, ahead.x - behind.x) * 180) / Math.PI

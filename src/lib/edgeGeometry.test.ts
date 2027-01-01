@@ -27,20 +27,24 @@ describe('getEdgeArc', () => {
   const distance = (p: { x: number; y: number }, q: { x: number; y: number }) =>
     Math.hypot(p.x - q.x, p.y - q.y)
 
-  it('延遲記號在弧線中點，並隨弧線旋轉', () => {
-    const right = getEdgeArc(a, b)!
-    expect(right.delay.x).toBeCloseTo(190)
-    expect(right.delay.angle).toBeCloseTo(0)
-    const down = getEdgeArc(a, { ...a, y: 300 })!
-    expect(down.delay.y).toBeCloseTo(165)
-    expect(down.delay.angle).toBeCloseTo(90)
-  })
-
-  it('極性符號與箭頭保持固定距離，不受連線長短影響', () => {
+  it('延遲在弧線 1/3 處、極性在 2/3 處', () => {
     for (const x of [300, 900]) {
       const arc = getEdgeArc(a, { ...b, x })!
-      expect(distance(arc.label, tipOf(arc.arrow))).toBeCloseTo(32, 0)
+      const start = Number(arc.path.match(/^M ([^,]+)/)![1])
+      const length = tipOf(arc.arrow).x - start
+      expect((arc.delay.x - start) / length).toBeCloseTo(1 / 3)
+      expect((arc.label.x - start) / length).toBeCloseTo(2 / 3)
     }
+  })
+
+  it('延遲記號隨弧線旋轉', () => {
+    // 弧線在上方，前半段往右上走
+    const right = getEdgeArc(a, b)!.delay.angle
+    expect(right).toBeLessThan(0)
+    expect(right).toBeGreaterThan(-45)
+    const down = getEdgeArc(a, { ...a, y: 300 })!.delay.angle
+    expect(down).toBeGreaterThan(45)
+    expect(down).toBeLessThan(90)
   })
 
   it('弧線短時，極性符號不蓋住箭頭，也不與延遲記號重疊', () => {
