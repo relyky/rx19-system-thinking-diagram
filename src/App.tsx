@@ -71,6 +71,10 @@ function Editor() {
   )
   const highlighted = loopResult.loops.find((l) => l.key === selectedLoop) ?? null
   const editor = useMemo(() => ({ highlighted, editingId, setEditingId }), [highlighted, editingId])
+  const delayedEdgeIds = useMemo(
+    () => new Set(edges.filter((e) => e.data?.delay).map((e) => e.id)),
+    [edges],
+  )
   const labels = useMemo(() => new Map(nodes.map((n) => [n.id, n.data.label])), [nodes])
 
   const addVariable = (clientX: number, clientY: number) => {
@@ -229,6 +233,7 @@ function Editor() {
         <LoopPanel
           result={loopResult}
           labels={labels}
+          delayedEdgeIds={delayedEdgeIds}
           selectedKey={highlighted?.key ?? null}
           onSelect={setSelectedLoop}
         />

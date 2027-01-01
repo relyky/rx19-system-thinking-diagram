@@ -38,6 +38,7 @@ export default function CausalEdge({ id, source, target, data, selected }: EdgeP
   if (!arc) return null
 
   const negative = data?.polarity === '-'
+  const delay = data?.delay ?? false
   const lit = highlighted?.edgeIds.includes(id)
   const className = [
     'causal',
@@ -98,6 +99,24 @@ export default function CausalEdge({ id, source, target, data, selected }: EdgeP
         >
           {negative ? '−' : '+'}
         </button>
+        {(delay || selected) && (
+          <button
+            type="button"
+            className={`delay nodrag nopan ${className} ${delay ? '' : 'is-absent'}`}
+            style={{
+              transform: `translate(-50%, -50%) translate(${arc.delay.x}px, ${arc.delay.y}px) rotate(${arc.delay.angle}deg)`,
+            }}
+            title={delay ? '有延遲，點擊取消' : '點擊加上延遲'}
+            aria-label={`${from.data.label}對${to.data.label}：延遲`}
+            aria-pressed={delay}
+            onClick={() => updateEdgeData(id, { delay: !delay })}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              {delay && <rect x="9.5" y="4" width="5" height="16" />}
+              <path d="M9.5 4V20M14.5 4V20" />
+            </svg>
+          </button>
+        )}
       </EdgeLabelRenderer>
     </>
   )

@@ -303,6 +303,44 @@
   border-color: var(--edge);
 }
 
+.delay {
+  position: absolute;
+  z-index: 1001;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  pointer-events: all;
+}
+
+.delay svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+
+/* 遮住兩條短線之間的弧線，看起來像斷開 */
+.delay rect {
+  fill: var(--board);
+}
+
+.delay path {
+  fill: none;
+  stroke: var(--edge);
+  stroke-width: 2.5;
+}
+
+/* 選取連線時的淡色記號，提示可以加上延遲 */
+.delay.is-absent svg {
+  opacity: 0.35;
+}
+
+.delay:hover svg {
+  opacity: 1;
+}
+
 /* 匯出 PNG 期間固定為淺色。繼承來的 color 是已算好的值，必須重設 */
 .export-light {
   color-scheme: light;
@@ -368,6 +406,14 @@
 .loop-path {
   font-size: 0.875rem;
   overflow-wrap: anywhere;
+}
+
+/* 這個字元在多數字型裡偏小，放大才分得出與 → 的差別 */
+.loop-delay {
+  font-size: 1.6em;
+  font-weight: 700;
+  line-height: 0;
+  vertical-align: -0.1em;
 }
 
 .badge path {

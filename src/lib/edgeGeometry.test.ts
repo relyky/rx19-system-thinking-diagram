@@ -16,8 +16,38 @@ describe('getEdgeArc', () => {
   })
 
   it('來回兩條在同側時，較深的那條離得更遠', () => {
-    const shallow = getEdgeArc(b, a, 'cw')!.label.y
-    expect(getEdgeArc(a, b, 'ccw', true)!.label.y).toBeGreaterThan(shallow + 24)
+    const shallow = getEdgeArc(b, a, 'cw')!.delay.y
+    expect(getEdgeArc(a, b, 'ccw', true)!.delay.y).toBeGreaterThan(shallow + 24)
+  })
+
+  const tipOf = (arrow: string) => {
+    const [x, y] = arrow.split(' ')[0].split(',').map(Number)
+    return { x, y }
+  }
+  const distance = (p: { x: number; y: number }, q: { x: number; y: number }) =>
+    Math.hypot(p.x - q.x, p.y - q.y)
+
+  it('延遲記號在弧線中點，並隨弧線旋轉', () => {
+    const right = getEdgeArc(a, b)!
+    expect(right.delay.x).toBeCloseTo(190)
+    expect(right.delay.angle).toBeCloseTo(0)
+    const down = getEdgeArc(a, { ...a, y: 300 })!
+    expect(down.delay.y).toBeCloseTo(165)
+    expect(down.delay.angle).toBeCloseTo(90)
+  })
+
+  it('極性符號與箭頭保持固定距離，不受連線長短影響', () => {
+    for (const x of [300, 900]) {
+      const arc = getEdgeArc(a, { ...b, x })!
+      expect(distance(arc.label, tipOf(arc.arrow))).toBeCloseTo(32, 0)
+    }
+  })
+
+  it('弧線短時，極性符號不蓋住箭頭，也不與延遲記號重疊', () => {
+    const arc = getEdgeArc(a, { ...b, x: 130 })!
+    expect(distance(arc.label, tipOf(arc.arrow))).toBeCloseTo(24, 0)
+    expect(distance(arc.label, arc.delay)).toBeCloseTo(18, 0)
+    expect(arc.delay.x).toBeLessThan(arc.label.x)
   })
 
   it('節點重疊時不畫線', () => {

@@ -7,7 +7,7 @@ export type Bend = 'cw' | 'ccw'
 
 /** width 是使用者縮窄後的寬度，沒有值時隨名稱自動展開 */
 export type VariableNode = Node<{ label: string; width?: number }, 'variable'>
-export type CausalEdge = Edge<{ polarity: Polarity; bend: Bend }, 'causal'>
+export type CausalEdge = Edge<{ polarity: Polarity; bend: Bend; delay: boolean }, 'causal'>
 
 export interface Diagram {
   title: string
@@ -21,5 +21,14 @@ export interface DiagramFile {
   /** 舊檔沒有此欄 */
   title?: string
   nodes: { id: string; label: string; x: number; y: number; width?: number }[]
-  edges: { id: string; source: string; target: string; polarity: Polarity; bend?: Bend }[]
+  edges: {
+    id: string
+    source: string
+    target: string
+    polarity: Polarity
+    /** 舊檔沒有此欄 */
+    bend?: Bend
+    /** 舊檔沒有此欄 */
+    delay?: boolean
+  }[]
 }

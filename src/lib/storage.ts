@@ -14,7 +14,7 @@ export function exampleDiagram(): Diagram {
     ],
     edges: [
       createEdge('births-population', 'births', 'population', '+'),
-      createEdge('population-births', 'population', 'births', '+'),
+      createEdge('population-births', 'population', 'births', '+', 'cw', true),
       createEdge('population-deaths', 'population', 'deaths', '+'),
       createEdge('deaths-population', 'deaths', 'population', '-'),
     ],

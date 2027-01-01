@@ -22,8 +22,9 @@ export function createEdge(
   target: string,
   polarity: '+' | '-',
   bend: Bend = 'cw',
+  delay = false,
 ): CausalEdge {
-  return { id, type: 'causal', source, target, data: { polarity, bend } }
+  return { id, type: 'causal', source, target, data: { polarity, bend, delay } }
 }
 
 export function serializeDiagram({ title, nodes, edges }: Diagram): string {
@@ -43,6 +44,7 @@ export function serializeDiagram({ title, nodes, edges }: Diagram): string {
       target,
       polarity: data?.polarity ?? '+',
       bend: data?.bend ?? 'cw',
+      delay: data?.delay ?? false,
     })),
   }
   return JSON.stringify(file, null, 2)
@@ -95,19 +97,20 @@ export function parseDiagram(text: string): ParseResult {
   for (const [i, edge] of (file.edges as unknown[]).entries()) {
     const at = `第 ${i + 1} 條連線`
     if (!isRecord(edge) || !isId(edge.id)) return fail(`${at}缺少 id。`)
-    const { id, source, target, polarity, bend = 'cw' } = edge
+    const { id, source, target, polarity, bend = 'cw', delay = false } = edge
     if (!isId(source) || !isId(target) || !nodeIds.has(source) || !nodeIds.has(target)) {
       return fail(`${at}的起點或終點不存在。`)
     }
     if (polarity !== '+' && polarity !== '-') return fail(`${at}的極性必須是 + 或 -。`)
     if (bend !== 'cw' && bend !== 'ccw') return fail(`${at}的彎向（bend）必須是 cw 或 ccw。`)
+    if (typeof delay !== 'boolean') return fail(`${at}的延遲（delay）必須是 true 或 false。`)
     if (source === target) return fail(`${at}的起點與終點相同。`)
     if (edgeIds.has(id)) return fail(`${at}的 id「${id}」重複。`)
     const pair = JSON.stringify([source, target])
     if (pairs.has(pair)) return fail(`${at}與先前的連線重複。`)
     edgeIds.add(id)
     pairs.add(pair)
-    edges.push(createEdge(id, source, target, polarity, bend))
+    edges.push(createEdge(id, source, target, polarity, bend, delay))
   }
 
   return { ok: true, diagram: { title: normalizeTitle(title), nodes, edges } }
