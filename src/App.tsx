@@ -198,7 +198,7 @@ function Editor() {
             fitView
             fitViewOptions={fitViewOptions}
           >
-            <Background gap={24} size={1.5} color="#cbd5e3" />
+            <Background gap={24} size={1.5} color="var(--grid)" />
             <Controls showInteractive={false} fitViewOptions={fitViewOptions} />
           </ReactFlow>
           {nodes.length === 0 && <p className="canvas-empty">在空白處按兩下，新增第一個變數</p>}

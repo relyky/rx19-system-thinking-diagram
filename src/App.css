@@ -35,23 +35,62 @@
 }
 
 .actions button:hover:not(:disabled) {
-  background: #d3deec;
+  background: var(--hover);
 }
 
 .actions button:disabled {
-  color: #7f8ba0;
+  color: var(--disabled);
 }
 
 .actions .primary,
 .actions .primary:hover:not(:disabled) {
   background: var(--ink);
-  color: #fff;
+  color: var(--on-ink);
   font-weight: 600;
+}
+
+.toolbar-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.theme-switch {
+  display: flex;
+  margin: 0;
+  padding: 2px;
+  border: 1px solid var(--ink-soft);
+  border-radius: 6px;
+}
+
+.theme-switch label {
+  position: relative;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.theme-switch label:hover {
+  background: var(--hover);
+}
+
+.theme-switch label:has(:checked) {
+  background: var(--ink);
+  color: var(--on-ink);
+  font-weight: 600;
+}
+
+.theme-switch label:has(:focus-visible) {
+  outline: 3px solid var(--positive);
+  outline-offset: 2px;
 }
 
 /* 畫布 */
 .canvas {
   position: relative;
+  --xy-background-color: var(--board);
   background: var(--board);
   border-top: 2px solid var(--ink);
 }
@@ -83,7 +122,7 @@
   padding: 10px 10px 10px 16px;
   border-radius: 6px;
   background: var(--ink);
-  color: #fff;
+  color: var(--on-ink);
   font-size: 0.925rem;
   line-height: 1.5;
   overflow-wrap: anywhere;
@@ -93,7 +132,7 @@
 .message button {
   flex: none;
   padding: 4px 10px;
-  border: 1px solid #8fa0bd;
+  border: 1px solid currentColor;
   border-radius: 4px;
   background: transparent;
 }
@@ -202,6 +241,12 @@
   border-color: var(--edge);
 }
 
+/* 匯出 PNG 期間固定為淺色。繼承來的 color 是已算好的值，必須重設 */
+.export-light {
+  color-scheme: light;
+  color: var(--ink);
+}
+
 /* 環路清單 */
 .loops {
   padding: 16px 12px;
@@ -241,7 +286,7 @@
 }
 
 .loop:hover {
-  background: #d3deec;
+  background: var(--hover);
 }
 
 .loop[aria-pressed='true'] {
@@ -281,11 +326,12 @@ dialog {
   padding: 24px;
   border: 2px solid var(--ink);
   border-radius: 8px;
+  background: var(--board);
   color: inherit;
 }
 
 dialog::backdrop {
-  background: rgb(28 43 69 / 45%);
+  background: light-dark(rgb(28 43 69 / 45%), rgb(0 0 0 / 60%));
 }
 
 dialog h2 {

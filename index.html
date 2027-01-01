@@ -6,6 +6,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>系統思考圖：因果環路圖編輯器</title>
     <meta name="description" content="在瀏覽器裡繪製因果環路圖，自動找出增強與調節環路。" />
+    <script>
+      // 繪製前先套用色彩模式，避免閃爍。key 要與 src/lib/theme.ts 一致
+      try {
+        const theme = localStorage.getItem('system-thinking-diagram:theme')
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme
+      } catch {
+        // 無法讀取時跟隨系統
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

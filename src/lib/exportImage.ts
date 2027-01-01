@@ -23,17 +23,23 @@ export async function renderPng(
   const width = Math.ceil(bounds.width + MARGIN * 2)
   const height = Math.ceil(bounds.height + MARGIN * 2)
 
-  return toPng(viewport, {
-    width,
-    height,
-    pixelRatio: Math.min(2, MAX_PIXELS_PER_SIDE / Math.max(width, height)),
-    backgroundColor: '#ffffff',
-    skipFonts: true,
-    filter: (el) => !el.classList?.contains('react-flow__handle'),
-    style: {
-      width: `${width}px`,
-      height: `${height}px`,
-      transform: `translate(${MARGIN - bounds.x}px, ${MARGIN - bounds.y}px)`,
-    },
-  })
+  // toPng 會複製當下的樣式，深色模式時要先換成淺色
+  viewport.classList.add('export-light')
+  try {
+    return await toPng(viewport, {
+      width,
+      height,
+      pixelRatio: Math.min(2, MAX_PIXELS_PER_SIDE / Math.max(width, height)),
+      backgroundColor: '#ffffff',
+      skipFonts: true,
+      filter: (el) => !el.classList?.contains('react-flow__handle'),
+      style: {
+        width: `${width}px`,
+        height: `${height}px`,
+        transform: `translate(${MARGIN - bounds.x}px, ${MARGIN - bounds.y}px)`,
+      },
+    })
+  } finally {
+    viewport.classList.remove('export-light')
+  }
 }

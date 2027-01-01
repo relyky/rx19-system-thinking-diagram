@@ -1,17 +1,29 @@
 :root {
-  --ink: #1c2b45;
-  --ink-soft: #56647c;
-  --board: #ffffff;
-  --frame: #e6ecf5;
-  --line: #c3cfdf;
-  --positive: #1664b8;
-  --negative: #c42d4f;
-  --marker: #ffd94a;
+  --ink: light-dark(#1c2b45, #e3eaf5);
+  --ink-soft: light-dark(#56647c, #a3b1c9);
+  --board: light-dark(#ffffff, #141b28);
+  --frame: light-dark(#e6ecf5, #1e2838);
+  --line: light-dark(#c3cfdf, #3d4c66);
+  --positive: light-dark(#1664b8, #6cb0f5);
+  --negative: light-dark(#c42d4f, #f5809a);
+  --marker: light-dark(#ffd94a, #665200);
+  --on-ink: light-dark(#ffffff, #141b28);
+  --hover: light-dark(#d3deec, #2d3a50);
+  --disabled: light-dark(#7f8ba0, #8290a8);
+  --grid: light-dark(#cbd5e3, #33415a);
 
-  color-scheme: light;
+  color-scheme: light dark;
   font-family: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif;
   color: var(--ink);
   background: var(--frame);
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
 }
 
 * {
@@ -47,4 +59,15 @@ button:disabled {
 :focus-visible {
   outline: 3px solid var(--positive);
   outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
