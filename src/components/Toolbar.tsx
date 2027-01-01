@@ -1,7 +1,10 @@
 import { useRef } from 'react'
 import ThemeSwitch from './ThemeSwitch'
+import TitleField from './TitleField'
 
 interface Props {
+  title: string
+  onTitleChange: (title: string) => void
   empty: boolean
   exporting: boolean
   onAdd: () => void
@@ -16,7 +19,7 @@ export default function Toolbar(props: Props) {
   const fileInput = useRef<HTMLInputElement>(null)
   return (
     <header className="topbar">
-      <h1>系統思考圖</h1>
+      <TitleField title={props.title} onChange={props.onTitleChange} />
       <div className="toolbar-end">
         <div className="actions">
           <button type="button" className="primary" onClick={props.onAdd}>

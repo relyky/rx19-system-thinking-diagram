@@ -1,4 +1,4 @@
-import { createEdge, createNode, parseDiagram } from './diagramFile'
+import { createEdge, createNode, DEFAULT_TITLE, parseDiagram } from './diagramFile'
 import type { Diagram } from './types'
 
 const STORAGE_KEY = 'system-thinking-diagram'
@@ -6,6 +6,7 @@ const DAMAGED_KEY = `${STORAGE_KEY}:damaged`
 
 export function exampleDiagram(): Diagram {
   return {
+    title: DEFAULT_TITLE,
     nodes: [
       createNode('births', '出生人數', 0, 0),
       createNode('population', '人口', 280, 0),

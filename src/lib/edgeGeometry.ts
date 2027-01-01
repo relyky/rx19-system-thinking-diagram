@@ -1,3 +1,5 @@
+import type { Bend, CausalEdge } from './types'
+
 export interface Rect {
   x: number
   y: number
@@ -19,6 +21,9 @@ export interface EdgeArc {
 }
 
 const BEND = 0.38
+const DEEP_BEND = 0.85
+/** 拖曳翻轉彎向的門檻（螢幕像素） */
+const FLIP_DISTANCE = 24
 const GAP = 4
 const ARROW_LENGTH = 11
 const ARROW_HALF_WIDTH = 5.5
@@ -52,15 +57,53 @@ function exitAt(at: (t: number) => Point, rect: Rect): number {
 }
 
 /**
- * 兩節點間的弧線。一律朝行進方向的同一側彎曲，
- * 所以 A→B 與 B→A 會分居兩側。節點重疊而沒有空間畫線時回傳 null。
+ * 逆時針連線遇到順時針的反向連線時，兩條會在同一側，逆時針這條要彎得更深才不會重疊。
  */
-export function getEdgeArc(source: Rect, target: Rect): EdgeArc | null {
+export function needsDeepBend(
+  { source, target, data }: Pick<CausalEdge, 'source' | 'target' | 'data'>,
+  edges: readonly CausalEdge[],
+): boolean {
+  return (
+    data?.bend === 'ccw' &&
+    edges.some((e) => e.source === target && e.target === source && e.data?.bend !== 'ccw')
+  )
+}
+
+/** 位移 move 朝順時針那一側的分量；負值代表朝逆時針側。 */
+export function clockwiseOffset(source: Rect, target: Rect, move: Point): number {
+  const s = center(source)
+  const e = center(target)
+  const length = Math.hypot(e.x - s.x, e.y - s.y) || 1
+  return (move.x * (e.y - s.y) - move.y * (e.x - s.x)) / length
+}
+
+/**
+ * 拖曳中的彎向。offset 是從按下處算起的 clockwiseOffset：
+ * 朝另一側超過門檻就翻轉，拖回按下處再翻回來，避免在門檻附近來回跳動。
+ */
+export function bendWhileDragging(initial: Bend, current: Bend, offset: number): Bend {
+  const towardOther = initial === 'cw' ? -offset : offset
+  const flipped = towardOther >= (current === initial ? FLIP_DISTANCE : 0)
+  if (!flipped) return initial
+  return initial === 'cw' ? 'ccw' : 'cw'
+}
+
+/**
+ * 兩節點間的弧線。彎向相同時，A→B 與 B→A 會分居兩側。
+ * 節點重疊而沒有空間畫線時回傳 null。
+ */
+export function getEdgeArc(
+  source: Rect,
+  target: Rect,
+  bend: Bend = 'cw',
+  deep = false,
+): EdgeArc | null {
+  const amount = (bend === 'cw' ? 1 : -1) * (deep ? DEEP_BEND : BEND)
   const s = center(source)
   const e = center(target)
   const c = {
-    x: (s.x + e.x) / 2 + (e.y - s.y) * BEND,
-    y: (s.y + e.y) / 2 - (e.x - s.x) * BEND,
+    x: (s.x + e.x) / 2 + (e.y - s.y) * amount,
+    y: (s.y + e.y) / 2 - (e.x - s.x) * amount,
   }
   const at = (t: number) => lerp(lerp(s, c, t), lerp(c, e, t), t)
 

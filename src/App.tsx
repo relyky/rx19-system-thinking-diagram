@@ -17,7 +17,7 @@ import ConfirmDialog, { type Confirmation } from './components/ConfirmDialog'
 import LoopPanel from './components/LoopPanel'
 import Toolbar from './components/Toolbar'
 import VariableNode from './components/VariableNode'
-import { createEdge, createNode, parseDiagram, serializeDiagram } from './lib/diagramFile'
+import { createEdge, createNode, DEFAULT_TITLE, normalizeTitle, parseDiagram, serializeDiagram } from './lib/diagramFile'
 import { datedFilename, downloadText, downloadUrl } from './lib/download'
 import { EditorContext } from './lib/editorContext'
 import { renderPng } from './lib/exportImage'
@@ -46,6 +46,7 @@ function Editor() {
   const [initial] = useState(loadDiagram)
   const [nodes, setNodes, onNodesChange] = useNodesState<VariableNodeType>(initial.diagram.nodes)
   const [edges, setEdges, onEdgesChange] = useEdgesState<CausalEdgeType>(initial.diagram.edges)
+  const [title, setTitle] = useState(initial.diagram.title)
   const [message, setMessage] = useState(initial.warning ?? null)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [selectedLoop, setSelectedLoop] = useState<string | null>(null)
@@ -54,7 +55,7 @@ function Editor() {
   const canvas = useRef<HTMLDivElement>(null)
   const flow = useReactFlow<VariableNodeType, CausalEdgeType>()
 
-  useAutosave(nodes, edges, setMessage)
+  useAutosave(title, nodes, edges, setMessage)
 
   const loopResult = useMemo(
     () =>
@@ -97,6 +98,7 @@ function Editor() {
   )
 
   const replaceDiagram = (diagram: Diagram) => {
+    setTitle(diagram.title)
     setNodes(diagram.nodes)
     setEdges(diagram.edges)
     setSelectedLoop(null)
@@ -138,7 +140,11 @@ function Editor() {
       setEdges((current) => current.map((e) => ({ ...e, selected: false })))
       await nextPaint()
       const rects = new Map(flow.getNodes().map((n) => [n.id, flow.getNodesBounds([n.id])]))
-      downloadUrl(await renderPng(canvas.current!, rects, flow.getEdges()), datedFilename('png'))
+      const name = normalizeTitle(title)
+      downloadUrl(
+        await renderPng(canvas.current!, name, rects, flow.getEdges()),
+        datedFilename(name, 'png'),
+      )
     } catch (error) {
       console.error(error)
       setMessage('無法產生 PNG。圖若很大，請先拉近變數的距離再試一次。')
@@ -151,18 +157,25 @@ function Editor() {
     <EditorContext value={editor}>
       <div className="app">
         <Toolbar
+          title={title}
+          onTitleChange={setTitle}
           empty={nodes.length === 0}
           exporting={exporting}
           onAdd={addVariableAtCenter}
           onImport={importFile}
-          onExportJson={() => downloadText(serializeDiagram({ nodes, edges }), datedFilename('json'))}
+          onExportJson={() =>
+            downloadText(
+              serializeDiagram({ title, nodes, edges }),
+              datedFilename(normalizeTitle(title), 'json'),
+            )
+          }
           onExportPng={exportPng}
           onClear={() =>
             setConfirmation({
               title: '清空整張圖？',
               body: '所有變數與連線都會刪除，無法復原。需要保留的話，請先匯出 JSON。',
               confirmLabel: '清空',
-              onConfirm: () => replaceDiagram({ nodes: [], edges: [] }),
+              onConfirm: () => replaceDiagram({ title: DEFAULT_TITLE, nodes: [], edges: [] }),
             })
           }
         />
@@ -228,6 +241,7 @@ function Editor() {
 }
 
 function useAutosave(
+  title: string,
   nodes: VariableNodeType[],
   edges: CausalEdgeType[],
   onError: (message: string) => void,
@@ -236,7 +250,7 @@ function useAutosave(
 
   useEffect(() => {
     const save = () => {
-      const text = serializeDiagram({ nodes, edges })
+      const text = serializeDiagram({ title, nodes, edges })
       if (text === lastSaved.current) return
       lastSaved.current = text
       if (!saveDiagram(text)) onError('無法自動儲存，請用「匯出 JSON」保留你的圖。')
@@ -248,5 +262,5 @@ function useAutosave(
       clearTimeout(timer)
       window.removeEventListener('pagehide', save)
     }
-  }, [nodes, edges, onError])
+  }, [title, nodes, edges, onError])
 }

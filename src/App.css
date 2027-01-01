@@ -16,8 +16,32 @@
 }
 
 .topbar h1 {
+  flex: 1 1 14rem;
+  min-width: 0;
   font-size: 1.2rem;
   font-weight: 800;
+}
+
+.title-input {
+  field-sizing: content;
+  min-width: 12ch;
+  max-width: 100%;
+  margin-left: -8px;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-overflow: ellipsis;
+}
+
+.title-input:hover {
+  border-color: var(--ink-soft);
+}
+
+.title-input:focus {
+  background: var(--board);
 }
 
 .actions {
@@ -189,6 +213,15 @@
 }
 
 /* 因果連線 */
+.canvas .causal {
+  cursor: grab;
+  touch-action: none;
+}
+
+.canvas .causal:active {
+  cursor: grabbing;
+}
+
 .is-positive {
   --edge: var(--positive);
 }

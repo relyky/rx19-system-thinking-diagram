@@ -1,14 +1,22 @@
 import {
   BaseEdge,
   EdgeLabelRenderer,
+  useEdgesStore,
   useInternalNode,
   useReactFlow,
   type EdgeProps,
   type InternalNode,
 } from '@xyflow/react'
-import { getEdgeArc, type Rect } from '../lib/edgeGeometry'
+import { useRef, type PointerEvent } from 'react'
+import {
+  bendWhileDragging,
+  clockwiseOffset,
+  getEdgeArc,
+  needsDeepBend,
+  type Rect,
+} from '../lib/edgeGeometry'
 import { useEditor } from '../lib/editorContext'
-import type { CausalEdge as CausalEdgeType, VariableNode } from '../lib/types'
+import type { Bend, CausalEdge as CausalEdgeType, VariableNode } from '../lib/types'
 
 const rectOf = (node: InternalNode<VariableNode>): Rect => ({
   ...node.internals.positionAbsolute,
@@ -19,11 +27,14 @@ const rectOf = (node: InternalNode<VariableNode>): Rect => ({
 export default function CausalEdge({ id, source, target, data, selected }: EdgeProps<CausalEdgeType>) {
   const { highlighted } = useEditor()
   const { updateEdgeData } = useReactFlow()
+  const deep = useEdgesStore((s) => needsDeepBend({ source, target, data }, s.edges as CausalEdgeType[]))
+  const drag = useRef<{ pointerId: number; x: number; y: number; initial: Bend; current: Bend }>(null)
   const from = useInternalNode<VariableNode>(source)
   const to = useInternalNode<VariableNode>(target)
   if (!from || !to) return null
 
-  const arc = getEdgeArc(rectOf(from), rectOf(to))
+  const bend = data?.bend ?? 'cw'
+  const arc = getEdgeArc(rectOf(from), rectOf(to), bend, deep)
   if (!arc) return null
 
   const negative = data?.polarity === '-'
@@ -37,9 +48,39 @@ export default function CausalEdge({ id, source, target, data, selected }: EdgeP
     .filter(Boolean)
     .join(' ')
 
+  const startDrag = (e: PointerEvent<SVGGElement>) => {
+    if (!e.isPrimary || e.button !== 0) return
+    e.currentTarget.setPointerCapture(e.pointerId)
+    drag.current = { pointerId: e.pointerId, x: e.clientX, y: e.clientY, initial: bend, current: bend }
+  }
+
+  const moveDrag = (e: PointerEvent<SVGGElement>) => {
+    const d = drag.current
+    if (d?.pointerId !== e.pointerId) return
+    const move = { x: e.clientX - d.x, y: e.clientY - d.y }
+    const next = bendWhileDragging(
+      d.initial,
+      d.current,
+      clockwiseOffset(rectOf(from), rectOf(to), move),
+    )
+    if (next === d.current) return
+    d.current = next
+    updateEdgeData(id, { bend: next })
+  }
+
+  const endDrag = () => {
+    drag.current = null
+  }
+
   return (
     <>
-      <g className={className}>
+      <g
+        className={`${className} nopan`}
+        onPointerDown={startDrag}
+        onPointerMove={moveDrag}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+      >
         {lit && <path className="causal-marker" d={arc.path} />}
         <BaseEdge id={id} path={arc.path} className="causal-line" interactionWidth={18} />
         <polygon className="causal-arrow" points={arc.arrow} />
