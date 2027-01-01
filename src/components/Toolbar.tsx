@@ -8,6 +8,7 @@ interface Props {
   empty: boolean
   exporting: boolean
   onAdd: () => void
+  onPickTemplate: () => void
   onImport: (file: File) => void
   onExportJson: () => void
   onExportPng: () => void
@@ -24,6 +25,9 @@ export default function Toolbar(props: Props) {
         <div className="actions">
           <button type="button" className="primary" onClick={props.onAdd}>
             新增變數
+          </button>
+          <button type="button" onClick={props.onPickTemplate}>
+            範本
           </button>
           <button type="button" onClick={() => fileInput.current?.click()}>
             匯入 JSON

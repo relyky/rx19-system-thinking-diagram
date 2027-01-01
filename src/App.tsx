@@ -15,6 +15,7 @@ import './App.css'
 import CausalEdge from './components/CausalEdge'
 import ConfirmDialog, { type Confirmation } from './components/ConfirmDialog'
 import LoopPanel from './components/LoopPanel'
+import TemplatePicker from './components/TemplatePicker'
 import Toolbar from './components/Toolbar'
 import VariableNode from './components/VariableNode'
 import { createEdge, createNode, DEFAULT_TITLE, normalizeTitle, parseDiagram, serializeDiagram } from './lib/diagramFile'
@@ -23,6 +24,7 @@ import { EditorContext } from './lib/editorContext'
 import { renderPng } from './lib/exportImage'
 import { findLoops } from './lib/loops'
 import { loadDiagram, saveDiagram } from './lib/storage'
+import type { Template } from './lib/templates'
 import type { CausalEdge as CausalEdgeType, Diagram, VariableNode as VariableNodeType } from './lib/types'
 
 const nodeTypes = { variable: VariableNode }
@@ -51,6 +53,7 @@ function Editor() {
   const [editingId, setEditingId] = useState<string | null>(null)
   const [selectedLoop, setSelectedLoop] = useState<string | null>(null)
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null)
+  const [pickingTemplate, setPickingTemplate] = useState(false)
   const [exporting, setExporting] = useState(false)
   const canvas = useRef<HTMLDivElement>(null)
   const flow = useReactFlow<VariableNodeType, CausalEdgeType>()
@@ -111,6 +114,23 @@ function Editor() {
     void nextPaint().then(() => flow.fitView(fitViewOptions))
   }
 
+  /** 畫布空白時直接取代，否則先確認。 */
+  const confirmReplace = (diagram: Diagram, title: string, body: string) => {
+    if (nodes.length === 0) {
+      replaceDiagram(diagram)
+      return
+    }
+    setConfirmation({
+      title,
+      body: `${body}目前的圖會被取代，無法復原。`,
+      confirmLabel: '取代',
+      onConfirm: () => replaceDiagram(diagram),
+    })
+  }
+
+  const applyTemplate = ({ name, diagram }: Template) =>
+    confirmReplace(diagram, `套用範本「${name}」？`, '需要保留的話，請先匯出 JSON。')
+
   const importFile = async (file: File) => {
     let text: string
     try {
@@ -124,16 +144,11 @@ function Editor() {
       setMessage(`無法匯入「${file.name}」，目前的圖沒有變動。${result.error}`)
       return
     }
-    if (nodes.length === 0) {
-      replaceDiagram(result.diagram)
-      return
-    }
-    setConfirmation({
-      title: '以匯入的圖取代目前的圖？',
-      body: `「${file.name}」有 ${result.diagram.nodes.length} 個變數。目前的圖會被取代，無法復原。`,
-      confirmLabel: '取代',
-      onConfirm: () => replaceDiagram(result.diagram),
-    })
+    confirmReplace(
+      result.diagram,
+      '以匯入的圖取代目前的圖？',
+      `「${file.name}」有 ${result.diagram.nodes.length} 個變數。`,
+    )
   }
 
   const exportPng = async () => {
@@ -166,6 +181,7 @@ function Editor() {
           empty={nodes.length === 0}
           exporting={exporting}
           onAdd={addVariableAtCenter}
+          onPickTemplate={() => setPickingTemplate(true)}
           onImport={importFile}
           onExportJson={() =>
             downloadText(
@@ -218,7 +234,14 @@ function Editor() {
             <Background gap={24} size={1.5} color="var(--grid)" />
             <Controls showInteractive={false} fitViewOptions={fitViewOptions} />
           </ReactFlow>
-          {nodes.length === 0 && <p className="canvas-empty">在空白處按兩下，新增第一個變數</p>}
+          {nodes.length === 0 && (
+            <div className="canvas-empty">
+              <p>在空白處按兩下，新增第一個變數</p>
+              <button type="button" onClick={() => setPickingTemplate(true)}>
+                從範本開始
+              </button>
+            </div>
+          )}
           <div className="message-area" role="alert">
             {message && (
               <div className="message">
@@ -238,6 +261,9 @@ function Editor() {
           onSelect={setSelectedLoop}
         />
       </div>
+      {pickingTemplate && (
+        <TemplatePicker onPick={applyTemplate} onClose={() => setPickingTemplate(false)} />
+      )}
       {confirmation && (
         <ConfirmDialog confirmation={confirmation} onClose={() => setConfirmation(null)} />
       )}

@@ -123,10 +123,26 @@
   position: absolute;
   inset: 0;
   display: grid;
-  place-items: center;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
   color: var(--ink-soft);
   font-size: 1.1rem;
   pointer-events: none;
+}
+
+.canvas-empty button {
+  padding: 7px 14px;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  background: var(--board);
+  color: var(--ink);
+  font-size: 0.925rem;
+  pointer-events: auto;
+}
+
+.canvas-empty button:hover {
+  background: var(--hover);
 }
 
 .message-area {
@@ -459,6 +475,82 @@ dialog p {
 
 dialog .actions {
   justify-content: flex-end;
+}
+
+/* 範本挑選視窗 */
+.templates {
+  width: min(1080px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+}
+
+.templates-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px 12px;
+  background: var(--board);
+}
+
+.templates ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+  padding: 4px 24px 24px;
+}
+
+.template {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  line-height: 1.5;
+  text-align: start;
+}
+
+.template:hover {
+  border-color: var(--ink);
+  background: var(--hover);
+}
+
+.template svg {
+  width: 100%;
+  height: 130px;
+  margin-bottom: 10px;
+}
+
+.template rect {
+  fill: var(--ink-soft);
+}
+
+.template path {
+  fill: none;
+  stroke: var(--edge);
+  stroke-width: 4;
+}
+
+.template polygon {
+  fill: var(--edge);
+  stroke: var(--edge);
+  stroke-width: 4;
+}
+
+.template-number,
+.template-english {
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+}
+
+.template-definition {
+  margin-top: 6px;
+  font-size: 0.875rem;
 }
 
 @media (max-width: 760px) {
