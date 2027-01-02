@@ -111,7 +111,8 @@ function Editor() {
     setSelectedLoop(null)
     setEditingId(null)
     setMessage(null)
-    void nextPaint().then(() => flow.fitView(fitViewOptions))
+    // 空白圖上的 fitView 會延到新增第一個節點時才執行，使節點離開按下的位置
+    if (diagram.nodes.length > 0) void nextPaint().then(() => flow.fitView(fitViewOptions))
   }
 
   /** 畫布空白時直接取代，否則先確認。 */
