@@ -1,8 +1,10 @@
 import { createEdge, createNode } from './diagramFile'
-import type { Bend, Diagram, Polarity } from './types'
+import type { Point } from './edgeGeometry'
+import { CLOUD_SIZE, createFlowBetween, createStock, VALVE_SIZE } from './sfd'
+import type { Bend, Diagram, DiagramNode, Polarity } from './types'
 
 export interface Template {
-  /** 基模編號；變體沿用原基模的編號 */
+  /** 基模編號，變體沿用原基模的編號；存量流量圖則是由淺入深的順序 */
   number: string
   name: string
   englishName: string
@@ -23,18 +25,22 @@ interface Source extends Omit<Template, 'diagram'> {
 /** 名稱都是全形字，可由字數推算變數的大小（對應 .variable 的字級、行高與內距） */
 export const estimateSize = (label: string) => ({ width: label.length * 16.9 + 20, height: 36 })
 
+const createEdges = (links: Link[]) =>
+  links.map(([source, polarity, target, bend, delay]) =>
+    createEdge(`${source}-${target}`, source, target, polarity, bend, delay === 'delay'),
+  )
+
 function template({ variables, links, ...info }: Source): Template {
   return {
     ...info,
     diagram: {
+      kind: 'cld',
       title: info.name,
       nodes: Object.entries(variables).map(([label, [x, y]]) => {
         const { width, height } = estimateSize(label)
         return createNode(label, label, x - width / 2, y - height / 2)
       }),
-      edges: links.map(([source, polarity, target, bend, delay]) =>
-        createEdge(`${source}-${target}`, source, target, polarity, bend, delay === 'delay'),
-      ),
+      edges: createEdges(links),
     },
   }
 }
@@ -251,6 +257,105 @@ export const TEMPLATES: readonly Template[] = [
       ['產能投資', '+', '產能', 'cw', 'delay'],
       ['產能', '+', '服務品質', 'cw'],
       ['績效標準', '+', '投資的必要感', 'cw'],
+    ],
+  }),
+]
+
+/** 節點在量測前的推估大小；名稱的推算方式同 estimateSize，另加存量的內距與外框 */
+export function estimateNodeSize(node: DiagramNode): { width: number; height: number } {
+  if (node.type === 'flow') return VALVE_SIZE
+  if (node.type === 'cloud') return CLOUD_SIZE
+  if (node.type === 'variable') return estimateSize(node.data.label)
+  return { width: Math.max(100, node.data.label.length * 16.9 + 33), height: 56 }
+}
+
+/** 中心點；流量另有兩端，是存量的名稱或雲朵的中心點 */
+type At = [x: number, y: number]
+type End = string | At
+
+interface SfdSource extends Omit<Template, 'diagram'> {
+  stocks: Record<string, At>
+  flows: Record<string, { at: At; from: End; to: End }>
+  variables?: Record<string, At>
+  links: Link[]
+}
+
+function sfdTemplate({ stocks, flows, variables = {}, links, ...info }: SfdSource): Template {
+  const point = ([x, y]: At): Point => ({ x, y })
+  const end = (value: End) => (typeof value === 'string' ? value : point(value))
+  const centered = <T extends DiagramNode>(node: T): T => {
+    const { width, height } = estimateNodeSize(node)
+    return { ...node, position: { x: node.position.x - width / 2, y: node.position.y - height / 2 } }
+  }
+  const flowNodes = Object.entries(flows).flatMap(([label, { at, from, to }]) =>
+    createFlowBetween(label, label, point(at), end(from), end(to)),
+  )
+  return {
+    ...info,
+    diagram: {
+      kind: 'sfd',
+      title: info.name,
+      // 雲朵放在最後，與讀檔後的順序一致
+      nodes: [
+        ...Object.entries(stocks).map(([label, [x, y]]) => centered(createStock(label, label, x, y))),
+        ...Object.entries(variables).map(([label, [x, y]]) =>
+          centered(createNode(label, label, x, y)),
+        ),
+        ...flowNodes.filter((n) => n.type === 'flow'),
+        ...flowNodes.filter((n) => n.type === 'cloud'),
+      ],
+      edges: createEdges(links),
+    },
+  }
+}
+
+export const SFD_TEMPLATES: readonly Template[] = [
+  sfdTemplate({
+    number: '1',
+    name: '儲蓄帳戶',
+    englishName: 'Savings Account',
+    definition: '餘額愈多，利息愈多，利息又使餘額增加。只有一個增強環路，呈指數成長。',
+    stocks: { 存款餘額: [220, 0] },
+    flows: { 利息收入: { at: [30, 0], from: [-120, 0], to: '存款餘額' } },
+    variables: { 年利率: [-90, -120] },
+    links: [
+      ['存款餘額', '+', '利息收入', 'ccw'],
+      ['年利率', '+', '利息收入', 'cw'],
+    ],
+  }),
+  sfdTemplate({
+    number: '2',
+    name: '庫存補貨',
+    englishName: 'Inventory Control',
+    definition: '依庫存與目標的缺口補貨，缺口愈小補得愈少。調節環路使庫存逐漸接近目標。',
+    stocks: { 庫存: [210, 0] },
+    flows: {
+      補貨: { at: [10, 0], from: [-140, 0], to: '庫存' },
+      銷售: { at: [400, 0], from: '庫存', to: [550, 0] },
+    },
+    variables: { 庫存缺口: [110, -160], 目標庫存: [340, -160], 調整時間: [-120, -160] },
+    links: [
+      ['庫存', '-', '庫存缺口', 'ccw'],
+      ['目標庫存', '+', '庫存缺口', 'ccw'],
+      ['庫存缺口', '+', '補貨', 'ccw'],
+      ['調整時間', '-', '補貨', 'ccw'],
+      ['銷售', '+', '補貨', 'cw'],
+    ],
+  }),
+  sfdTemplate({
+    number: '3',
+    name: '口碑傳播',
+    englishName: 'Word of Mouth',
+    definition:
+      '用戶愈多，口碑帶來的新用戶愈多，但潛在用戶也隨之耗盡。主導的環路由增強轉為調節，形成 S 型成長。',
+    stocks: { 潛在用戶: [0, 0], 已採用用戶: [460, 0] },
+    flows: { 採用: { at: [230, 0], from: '潛在用戶', to: '已採用用戶' } },
+    variables: { 傳播係數: [90, -170], 總人數: [370, -170] },
+    links: [
+      ['潛在用戶', '+', '採用', 'cw'],
+      ['已採用用戶', '+', '採用', 'ccw'],
+      ['傳播係數', '+', '採用', 'cw'],
+      ['總人數', '-', '採用', 'ccw'],
     ],
   }),
 ]

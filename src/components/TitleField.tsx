@@ -1,26 +1,28 @@
 import { useRef } from 'react'
-import { DEFAULT_TITLE, normalizeTitle } from '../lib/diagramFile'
+import { DEFAULT_TITLES, normalizeTitle } from '../lib/diagramFile'
+import type { DiagramKind } from '../lib/types'
 
 interface Props {
+  kind: DiagramKind
   title: string
   onChange: (title: string) => void
 }
 
-export default function TitleField({ title, onChange }: Props) {
+export default function TitleField({ kind, title, onChange }: Props) {
   const beforeEdit = useRef(title)
   return (
     <h1>
       <input
         className="title-input"
         aria-label="圖的標題"
-        placeholder={DEFAULT_TITLE}
+        placeholder={DEFAULT_TITLES[kind]}
         autoComplete="off"
         value={title}
         onFocus={() => {
           beforeEdit.current = title
         }}
         onChange={(e) => onChange(e.currentTarget.value)}
-        onBlur={(e) => onChange(normalizeTitle(e.currentTarget.value))}
+        onBlur={(e) => onChange(normalizeTitle(e.currentTarget.value, kind))}
         onKeyDown={(e) => {
           // 注音等輸入法選字時的 Enter／Esc 不算完成（Safari 需看 keyCode 229）
           if (e.nativeEvent.isComposing || e.keyCode === 229) return

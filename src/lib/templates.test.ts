@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { parseDiagram, serializeDiagram } from './diagramFile'
 import { findLoops } from './loops'
-import { TEMPLATES } from './templates'
+import { influences } from './sfd'
+import { SFD_TEMPLATES, TEMPLATES } from './templates'
 
 /** 每個環路列出名稱與依序經過的變數 */
 const EXPECTED_LOOPS: Record<string, string[]> = {
@@ -44,13 +45,24 @@ describe('TEMPLATES', () => {
   })
 
   it.each(TEMPLATES)('$name 的環路符合基模', ({ name, diagram }) => {
-    const links = diagram.edges.map(({ id, source, target, data }) => ({
-      id,
-      source,
-      target,
-      polarity: data!.polarity,
-    }))
-    const loops = findLoops(links).loops.map((l) => [l.name, ...l.nodeIds].join(' '))
+    const loops = findLoops(influences(diagram.nodes, diagram.edges)).loops.map((l) => [l.name, ...l.nodeIds].join(' '))
     expect(loops).toEqual(EXPECTED_LOOPS[name])
+  })
+})
+
+describe('SFD_TEMPLATES', () => {
+  const expected: Record<string, string[]> = {
+    儲蓄帳戶: ['R1 存款餘額 利息收入'],
+    庫存補貨: ['B1 庫存 庫存缺口 補貨'],
+    口碑傳播: ['B1 潛在用戶 採用', 'R1 採用 已採用用戶'],
+  }
+
+  it.each(SFD_TEMPLATES)('$name 匯出後能原樣匯入', ({ diagram }) => {
+    expect(parseDiagram(serializeDiagram(diagram))).toEqual({ ok: true, diagram })
+  })
+
+  it.each(SFD_TEMPLATES)('$name 的環路', ({ name, diagram }) => {
+    const { loops } = findLoops(influences(diagram.nodes, diagram.edges))
+    expect(loops.map((l) => [l.name, ...l.nodeIds].join(' '))).toEqual(expected[name])
   })
 })

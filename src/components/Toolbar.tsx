@@ -1,13 +1,16 @@
 import { useRef } from 'react'
+import type { DiagramKind } from '../lib/types'
 import ThemeSwitch from './ThemeSwitch'
 import TitleField from './TitleField'
 
 interface Props {
+  kind: DiagramKind
   title: string
   onTitleChange: (title: string) => void
   empty: boolean
   exporting: boolean
-  onAdd: () => void
+  onAdd: (type: 'variable' | 'stock') => void
+  onNew: () => void
   onPickTemplate: () => void
   onImport: (file: File) => void
   onExportJson: () => void
@@ -20,11 +23,23 @@ export default function Toolbar(props: Props) {
   const fileInput = useRef<HTMLInputElement>(null)
   return (
     <header className="topbar">
-      <TitleField title={props.title} onChange={props.onTitleChange} />
+      <TitleField kind={props.kind} title={props.title} onChange={props.onTitleChange} />
       <div className="toolbar-end">
         <div className="actions">
-          <button type="button" className="primary" onClick={props.onAdd}>
-            新增變數
+          {props.kind === 'sfd' && (
+            <button type="button" className="primary" onClick={() => props.onAdd('stock')}>
+              新增存量
+            </button>
+          )}
+          <button
+            type="button"
+            className={props.kind === 'cld' ? 'primary' : undefined}
+            onClick={() => props.onAdd('variable')}
+          >
+            {props.kind === 'cld' ? '新增變數' : '新增輔助變數'}
+          </button>
+          <button type="button" onClick={props.onNew}>
+            新圖
           </button>
           <button type="button" onClick={props.onPickTemplate}>
             範本

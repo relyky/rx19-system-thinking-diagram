@@ -226,7 +226,9 @@
   box-shadow: 0 0 0 2px var(--ink);
 }
 
-.variable.is-lit {
+.variable.is-lit,
+.stock.is-lit,
+.stock.is-drop {
   background: var(--marker);
 }
 
@@ -234,7 +236,7 @@
   opacity: 0.2;
 }
 
-.variable-input {
+.name-input {
   padding: 0;
   border: 0;
   outline: 0;
@@ -255,6 +257,137 @@
 .canvas .react-flow__node.selected .react-flow__handle,
 .canvas .react-flow__handle.connectingto {
   opacity: 1;
+}
+
+/* 存量 */
+.stock {
+  display: grid;
+  place-items: center;
+  min-width: 100px;
+  min-height: 56px;
+  padding: 8px 14px;
+  border: 2.5px solid var(--ink);
+  background: var(--board);
+  font-size: 16.9px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.stock.is-narrowed {
+  min-width: 64px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.react-flow__node.selected .stock,
+.react-flow__node:focus-visible .stock {
+  box-shadow: 0 0 0 3px var(--positive);
+}
+
+/* 方點拉出管線，圓點拉出資訊連結 */
+.canvas .pipe-handle {
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--positive);
+}
+
+/* 流量與雲朵 */
+.flow {
+  width: 44px;
+  height: 32px;
+}
+
+.cloud {
+  width: 52px;
+  height: 34px;
+}
+
+.flow svg,
+.cloud svg {
+  display: block;
+}
+
+.flow path,
+.cloud path {
+  fill: var(--board);
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.cloud path {
+  stroke: var(--ink-soft);
+  stroke-width: 2;
+}
+
+.flow.is-lit path {
+  fill: var(--marker);
+}
+
+.react-flow__node:is(.selected, :focus-visible) :is(.flow, .cloud) path {
+  stroke: var(--positive);
+}
+
+.flow-label {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  translate: -50%;
+  font-size: 16.9px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.canvas .cloud .react-flow__handle {
+  visibility: hidden;
+}
+
+/* 管線：外層畫管壁，內層用底色挖空 */
+.canvas .pipe {
+  --pipe: var(--ink);
+  cursor: pointer;
+}
+
+.canvas .pipe.is-active {
+  --pipe: var(--positive);
+}
+
+.canvas .pipe .pipe-wall {
+  stroke: var(--pipe);
+  stroke-width: 9;
+}
+
+.pipe .causal-marker {
+  stroke-width: 22;
+}
+
+.pipe-core {
+  fill: none;
+  stroke: var(--board);
+  stroke-width: 4.5;
+  pointer-events: none;
+}
+
+.pipe polygon {
+  fill: var(--pipe);
+}
+
+.pipe-grip {
+  position: absolute;
+  z-index: 1001;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 3px solid var(--positive);
+  border-radius: 50%;
+  background: var(--board);
+  cursor: grab;
+  pointer-events: all;
+  touch-action: none;
 }
 
 /* 因果連線 */
@@ -364,7 +497,7 @@
 }
 
 /* html-to-image 會把字級捨去小數再減 0.1px；設成 17px，圖片才會與畫面同為 16.9px、換行一致 */
-.export-light .variable {
+.export-light :is(.variable, .stock, .flow-label) {
   font-size: 17px;
 }
 
@@ -477,6 +610,34 @@ dialog .actions {
   justify-content: flex-end;
 }
 
+/* 新圖：選擇圖種 */
+.kinds {
+  display: grid;
+  gap: 8px;
+  margin-block: 16px;
+}
+
+.kinds button {
+  display: grid;
+  gap: 2px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  line-height: 1.5;
+  text-align: start;
+}
+
+.kinds button:hover {
+  border-color: var(--ink);
+  background: var(--hover);
+}
+
+.kinds span {
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+
 /* 範本挑選視窗 */
 .templates {
   width: min(1080px, calc(100vw - 32px));
@@ -530,6 +691,12 @@ dialog .actions {
   fill: var(--ink-soft);
 }
 
+.template rect.stock {
+  fill: var(--board);
+  stroke: var(--ink);
+  stroke-width: 5;
+}
+
 .template path {
   fill: none;
   stroke: var(--edge);
@@ -540,6 +707,21 @@ dialog .actions {
   fill: var(--edge);
   stroke: var(--edge);
   stroke-width: 4;
+}
+
+.template .template-pipe {
+  --edge: var(--ink);
+}
+
+.template .template-symbol {
+  fill: var(--board);
+  stroke: var(--ink);
+}
+
+.templates h3 {
+  margin: 0;
+  padding: 8px 24px;
+  font-size: 1rem;
 }
 
 .template-number,

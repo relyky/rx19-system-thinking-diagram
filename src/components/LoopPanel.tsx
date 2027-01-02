@@ -3,13 +3,22 @@ import type { Loop, LoopResult } from '../lib/loops'
 
 interface Props {
   result: LoopResult
+  /** 沒有環路時的說明 */
+  emptyNote: string
   labels: ReadonlyMap<string, string>
   delayedEdgeIds: ReadonlySet<string>
   selectedKey: string | null
   onSelect: (key: string | null) => void
 }
 
-export default function LoopPanel({ result, labels, delayedEdgeIds, selectedKey, onSelect }: Props) {
+export default function LoopPanel({
+  result,
+  emptyNote,
+  labels,
+  delayedEdgeIds,
+  selectedKey,
+  onSelect,
+}: Props) {
   const { loops, truncated } = result
   return (
     <aside className="loops" aria-label="環路">
@@ -17,9 +26,7 @@ export default function LoopPanel({ result, labels, delayedEdgeIds, selectedKey,
       {truncated && (
         <p className="loops-note">環路太多，只列出找到的前 {loops.length} 個，清單不完整。</p>
       )}
-      {loops.length === 0 && (
-        <p className="loops-note">把變數連成一圈，環路就會自動列在這裡。</p>
-      )}
+      {loops.length === 0 && <p className="loops-note">{emptyNote}</p>}
       <ul>
         {loops.map((loop) => {
           const pressed = loop.key === selectedKey

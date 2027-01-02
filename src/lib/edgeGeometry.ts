@@ -7,7 +7,7 @@ export interface Rect {
   height: number
 }
 
-interface Point {
+export interface Point {
   x: number
   y: number
 }

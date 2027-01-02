@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-System Thinking Diagram: 純瀏覽器端的因果環路圖編輯器。使用者操作方式見 `README.md`。
+System Thinking Diagram: 純瀏覽器端的因果環路圖與存量流量圖編輯器。使用者操作方式見 `README.md`。
 
 ## 指令
 

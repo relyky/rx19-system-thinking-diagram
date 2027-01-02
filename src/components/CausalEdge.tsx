@@ -16,9 +16,10 @@ import {
   type Rect,
 } from '../lib/edgeGeometry'
 import { useEditor } from '../lib/editorContext'
-import type { Bend, CausalEdge as CausalEdgeType, VariableNode } from '../lib/types'
+import { labelOf } from '../lib/sfd'
+import type { Bend, CausalEdge as CausalEdgeType, DiagramNode } from '../lib/types'
 
-const rectOf = (node: InternalNode<VariableNode>): Rect => ({
+const rectOf = (node: InternalNode<DiagramNode>): Rect => ({
   ...node.internals.positionAbsolute,
   width: node.measured.width ?? 0,
   height: node.measured.height ?? 0,
@@ -27,10 +28,16 @@ const rectOf = (node: InternalNode<VariableNode>): Rect => ({
 export default function CausalEdge({ id, source, target, data, selected }: EdgeProps<CausalEdgeType>) {
   const { highlighted } = useEditor()
   const { updateEdgeData } = useReactFlow()
-  const deep = useEdgesStore((s) => needsDeepBend({ source, target, data }, s.edges as CausalEdgeType[]))
+  // 管線也在 edges 裡，不參與弧線的避讓
+  const deep = useEdgesStore((s) =>
+    needsDeepBend(
+      { source, target, data },
+      s.edges.filter((e): e is CausalEdgeType => e.type === 'causal'),
+    ),
+  )
   const drag = useRef<{ pointerId: number; x: number; y: number; initial: Bend; current: Bend }>(null)
-  const from = useInternalNode<VariableNode>(source)
-  const to = useInternalNode<VariableNode>(target)
+  const from = useInternalNode<DiagramNode>(source)
+  const to = useInternalNode<DiagramNode>(target)
   if (!from || !to) return null
 
   const bend = data?.bend ?? 'cw'
@@ -94,7 +101,7 @@ export default function CausalEdge({ id, source, target, data, selected }: EdgeP
             transform: `translate(-50%, -50%) translate(${arc.label.x}px, ${arc.label.y}px)`,
           }}
           title={negative ? '反向影響，點擊改為同向（+）' : '同向影響，點擊改為反向（−）'}
-          aria-label={`${from.data.label}對${to.data.label}：${negative ? '反向影響' : '同向影響'}，點擊切換`}
+          aria-label={`${labelOf(from)}對${labelOf(to)}：${negative ? '反向影響' : '同向影響'}，點擊切換`}
           onClick={() => updateEdgeData(id, { polarity: negative ? '+' : '-' })}
         >
           {negative ? '−' : '+'}
@@ -107,7 +114,7 @@ export default function CausalEdge({ id, source, target, data, selected }: EdgeP
               transform: `translate(-50%, -50%) translate(${arc.delay.x}px, ${arc.delay.y}px) rotate(${arc.delay.angle}deg)`,
             }}
             title={delay ? '有延遲，點擊取消' : '點擊加上延遲'}
-            aria-label={`${from.data.label}對${to.data.label}：延遲`}
+            aria-label={`${labelOf(from)}對${labelOf(to)}：延遲`}
             aria-pressed={delay}
             onClick={() => updateEdgeData(id, { delay: !delay })}
           >

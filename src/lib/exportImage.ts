@@ -14,11 +14,13 @@ export async function renderPng(
   title: string,
   nodeRects: ReadonlyMap<string, Rect>,
   edges: readonly CausalEdge[],
+  /** 管線與流量名稱等，不屬於節點或弧線的範圍 */
+  extraRects: readonly Rect[] = [],
 ): Promise<string> {
   const viewport = container.querySelector<HTMLElement>('.react-flow__viewport')
   if (!viewport || nodeRects.size === 0) throw new Error('沒有可匯出的內容')
 
-  const rects = [...nodeRects.values()]
+  const rects = [...nodeRects.values(), ...extraRects]
   for (const edge of edges) {
     const arc = getEdgeArc(
       nodeRects.get(edge.source)!,
